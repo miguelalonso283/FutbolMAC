@@ -46,7 +46,7 @@ public class JugadorController {
         colNombreJugador.setCellValueFactory(new PropertyValueFactory<>("nombreJugador"));
         colApellidos.setCellValueFactory(new PropertyValueFactory<>("apellidos"));
         colFechaNacimiento.setCellValueFactory(new  PropertyValueFactory<>("fechaNacimiento"));
-        colNacionalidad.setCellValueFactory(new PropertyValueFactory<>("nacionalidades"));
+        colNacionalidad.setCellValueFactory(new PropertyValueFactory<>("nacionalidad"));
         colPosicion.setCellValueFactory(new PropertyValueFactory<>("posicion"));
         colDorsal.setCellValueFactory(new PropertyValueFactory<>("dorsal"));
         colEquipo.setCellValueFactory(cell -> new SimpleStringProperty(
