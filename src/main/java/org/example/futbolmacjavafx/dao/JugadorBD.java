@@ -15,13 +15,8 @@ public class JugadorBD {
         List<Jugador> jugadores = new ArrayList<>();
         String sql = "SELECT j.id_jugador, j.nombreJugador, j.apellidos, j.fech_nacimiento, " +
                 "j.posicion, j.dorsal, " +
-                "e.id_equipo, e.nombre_equipo, e.siglas, e.ciudad, e.estadio, e.liga, " +
-                "GROUP_CONCAT(p.nombre_pais ORDER BY p.nombre_pais SEPARATOR ', ') AS nacionalidades " +
-                "FROM jugadores j " +
-                "LEFT JOIN equipos e ON j.equipo = e.id_equipo " +
-                "LEFT JOIN nacionalidad n ON n.jugador_id = j.id_jugador " +
-                "LEFT JOIN pais p ON p.id_pais = n.pais_id " +
-                "GROUP BY j.id_jugador, e.id_equipo";
+                "e.id_equipo, e.nombre_equipo, e.siglas, e.ciudad, e.estadio, e.liga " +
+                "FROM jugadores j LEFT JOIN equipos e ON j.equipo = e.id_equipo";
         try (Connection conexion = conectar();
              Statement st = conexion.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
@@ -33,7 +28,6 @@ public class JugadorBD {
                 jugador.setFechaNacimiento(rs.getDate("fech_nacimiento"));
                 jugador.setPosicion(rs.getString("posicion"));
                 jugador.setDorsal(rs.getString("dorsal"));
-                jugador.setNacionalidades(rs.getString("nacionalidades")); // null si no tiene
 
                 int idEquipo = rs.getInt("id_equipo");
                 if (!rs.wasNull()) {   // jugador sin equipo -> equipo = null
@@ -45,6 +39,9 @@ public class JugadorBD {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }
+        for (Jugador j : jugadores) {
+            j.setNacionalidades(NacionalidadDB.consultarPaisesDeJugador(j.getId_jugador()));
         }
         return jugadores;
     }
