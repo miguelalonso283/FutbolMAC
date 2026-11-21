@@ -1,13 +1,16 @@
 package org.example.futbolmacjavafx.modelo;
 
 import java.util.Date;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class Jugador {
     private int id_jugador;
     private String nombreJugador;
     private String apellidos;
     private Date fechaNacimiento;
-    private String nacionalidades;
+    private List<Pais> nacionalidades = new ArrayList<>();
     private String posicion;
     private String dorsal;
     private Equipo equipo;
@@ -15,12 +18,12 @@ public class Jugador {
     public Jugador() {}
 
     public Jugador(int id_jugador, String nombreJugador, String apellidos, Date fechaNacimiento,
-                   String nacionalidades, String posicion, String dorsal, Equipo equipo) {
+                   List<Pais> nacionalidades, String posicion, String dorsal, Equipo equipo) {
         this.id_jugador = id_jugador;
         this.nombreJugador = nombreJugador;
         this.apellidos = apellidos;
         this.fechaNacimiento = fechaNacimiento;
-        this.nacionalidades = nacionalidades;
+        this.nacionalidades = nacionalidades == null ? new ArrayList<>() : nacionalidades;
         this.posicion = posicion;
         this.dorsal = dorsal;
         this.equipo = equipo;
@@ -34,8 +37,15 @@ public class Jugador {
     public void setApellidos(String apellidos) { this.apellidos = apellidos; }
     public Date getFechaNacimiento() { return fechaNacimiento; }
     public void setFechaNacimiento(Date fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
-    public String getNacionalidades() { return nacionalidades; }
-    public void setNacionalidades(String nacionalidades) { this.nacionalidades = nacionalidades; }
+    public List<Pais> getNacionalidades() {
+        return nacionalidades;
+    }
+    public String getNacionalidad() {
+        return nacionalidades.stream()
+                .map(Pais::getNombrePais)
+                .collect(Collectors.joining(", "));
+    }
+    public void setNacionalidades(List<Pais> nacionalidades) { this.nacionalidades = nacionalidades; }
     public String getPosicion() { return posicion; }
     public void setPosicion(String posicion) { this.posicion = posicion; }
     public String getDorsal() { return dorsal; }
