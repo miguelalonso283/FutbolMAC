@@ -6,8 +6,13 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
+import javafx.stage.FileChooser;
 import org.example.futbolmacjavafx.dao.PaisDB;
 import org.example.futbolmacjavafx.modelo.Pais;
+import org.example.futbolmacjavafx.util.CsvImportador;
+
+import java.io.File;
+import java.io.IOException;
 
 public class PaisController {
 
@@ -96,5 +101,22 @@ public class PaisController {
 
     private void aviso(String mensaje) {
         new Alert(Alert.AlertType.WARNING, mensaje).showAndWait();
+    }
+
+    public void importarCsv(ActionEvent actionEvent) {
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Selecciona el CSV");
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV", "*.csv"));
+        File fichero = fc.showOpenDialog(tablaPais.getScene().getWindow());
+        if (fichero == null) return;
+
+        try {
+            int[] r = CsvImportador.importarPaises(fichero, "NOMPAIS"); // 0 = columna del nombre
+            new Alert(Alert.AlertType.INFORMATION,
+                    "Insertados: " + r[0] + "\nOmitidos (vacíos o repetidos): " + r[1]).showAndWait();
+            cargarDatosTabla();
+        } catch (IOException e) {
+            aviso("No se pudo leer el fichero: " + e.getMessage());
+        }
     }
 }

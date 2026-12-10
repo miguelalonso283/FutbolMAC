@@ -29,6 +29,7 @@
                 <Button fx:id="btnModificar" text="Actualizar" onAction="#modificar" styleClass="btn, btn-warning" />
                 <Button fx:id="btnEliminar" text="Eliminar" onAction="#eliminar" styleClass="btn, btn-danger" />
                 <Button fx:id="btnLimpiar" text="Limpiar" onAction="#limpiarFormulario" styleClass="btn, btn-secondary" />
+                <Button text="Importar CSV" onAction="#importarCsv" styleClass="btn, btn-success" />
             </children>
         </HBox>
 
