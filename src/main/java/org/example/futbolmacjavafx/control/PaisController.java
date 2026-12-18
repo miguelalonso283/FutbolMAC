@@ -1,122 +1,162 @@
 package org.example.futbolmacjavafx.control;
 
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
-import javafx.stage.FileChooser;
-import org.example.futbolmacjavafx.dao.PaisDB;
+import org.example.futbolmacjavafx.dao.JugadorBD;
+import org.example.futbolmacjavafx.dao.PaisBD;
+import org.example.futbolmacjavafx.modelo.Jugador;
 import org.example.futbolmacjavafx.modelo.Pais;
-import org.example.futbolmacjavafx.util.CsvImportador;
-
-import java.io.File;
-import java.io.IOException;
 
 public class PaisController {
 
-    @FXML private TableView<Pais> tablaPais;
-    @FXML private TableColumn<Pais, Integer> colIdPais;
-    @FXML private TableColumn<Pais, String> colNombrePais;
-    @FXML private TextField txtNombrePais;
+    @FXML
+    private TableView<Pais> tablaPaises;
+    @FXML
+    private TableColumn<Pais, Integer> colId;
+    @FXML
+    private TableColumn<Pais, String> colNombre;
 
+    @FXML
+    private TableView<Jugador> tablaJugadoresDePais;
+    @FXML
+    private TableColumn<Jugador, Integer> colJugadorId;
+    @FXML
+    private TableColumn<Jugador, String> colJugadorNombre;
+    @FXML
+    private TableColumn<Jugador, String> colJugadorApellidos;
+
+    @FXML
+    private TextField txtNombre;
+
+    @FXML
+    private ComboBox<Jugador> comboJugadoresDisponibles;
+
+    private int idPaisSeleccionado = 0;
+
+    @FXML
     public void initialize() {
-        colIdPais.setCellValueFactory(new PropertyValueFactory<>("idPais"));
-        colNombrePais.setCellValueFactory(new PropertyValueFactory<>("nombrePais"));
+        colId.setCellValueFactory(new PropertyValueFactory<>("idPais"));
+        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombrePais"));
+
+        colJugadorId.setCellValueFactory(new PropertyValueFactory<>("idJugador"));
+        colJugadorNombre.setCellValueFactory(new PropertyValueFactory<>("nombreJugador"));
+        colJugadorApellidos.setCellValueFactory(new PropertyValueFactory<>("apellidos"));
+
         cargarDatosTabla();
+        cargarComboJugadores();
     }
 
     private void cargarDatosTabla() {
-        tablaPais.setItems(FXCollections.observableArrayList(PaisDB.consultarPaises()));
+        ObservableList<Pais> paises = FXCollections.observableArrayList(PaisBD.consultarPaises());
+        tablaPaises.setItems(paises);
     }
 
-    public void guardar(ActionEvent actionEvent) {
-        String nombre = txtNombrePais.getText().trim();
-        if (nombre.isEmpty()) {
-            aviso("Escribe el nombre del país.");
-            return;
-        }
-        if (PaisDB.insertarPais(new Pais(0, nombre)) == 0) {
-            aviso("No se pudo añadir. Puede que ese país ya exista.");
-            return;
-        }
-        cargarDatosTabla();
-        limpiar();
+    private void cargarComboJugadores() {
+        ObservableList<Jugador> jugadores = FXCollections.observableArrayList(JugadorBD.consultarJugadores());
+        comboJugadoresDisponibles.setItems(jugadores);
     }
 
-    public void modificar(ActionEvent actionEvent) {
-        Pais seleccionado = tablaPais.getSelectionModel().getSelectedItem();
-        String nombre = txtNombrePais.getText().trim();
-        if (seleccionado == null) {
-            aviso("Selecciona un país de la tabla.");
-            return;
-        }
-        if (nombre.isEmpty()) {
-            aviso("El nombre no puede estar vacío.");
-            return;
-        }
-        if (PaisDB.modificarPais(new Pais(seleccionado.getIdPais(), nombre)) == 0) {
-            aviso("No se pudo actualizar. Puede que ya exista un país con ese nombre.");
-            return;
-        }
-        cargarDatosTabla();
-        limpiar();
+    // Los jugadores de un país se consultan al seleccionarlo (hay muchos países y no hace falta
+    // lanzar una consulta por cada uno al abrir la pantalla)
+    private void cargarJugadoresDelPais() {
+        ObservableList<Jugador> jugadores = FXCollections.observableArrayList(
+                PaisBD.consultarJugadoresPorPais(idPaisSeleccionado));
+        tablaJugadoresDePais.setItems(jugadores);
     }
 
-    public void eliminar(ActionEvent actionEvent) {
-        Pais seleccionado = tablaPais.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
-            aviso("Selecciona un país de la tabla.");
-            return;
-        }
-        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
-                "¿Eliminar " + seleccionado.getNombrePais() + "?");
-        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
-            return;
-        }
-        if (PaisDB.eliminarPais(seleccionado.getIdPais()) == 0) {
-            aviso("No se pudo eliminar. Puede que algún jugador tenga ese país como nacionalidad.");
-            return;
-        }
-        cargarDatosTabla();
-        limpiar();
-    }
-
-    public void limpiarFormulario(ActionEvent actionEvent) {
-        limpiar();
-    }
-
+    @FXML
     public void seleccionarFila(MouseEvent mouseEvent) {
-        Pais seleccionado = tablaPais.getSelectionModel().getSelectedItem();
-        if (seleccionado != null) {
-            txtNombrePais.setText(seleccionado.getNombrePais());
+        Pais pais = tablaPaises.getSelectionModel().getSelectedItem();
+        if (pais != null) {
+            idPaisSeleccionado = pais.getIdPais();
+            txtNombre.setText(pais.getNombrePais());
+            cargarJugadoresDelPais();
         }
     }
 
-    private void limpiar() {
-        txtNombrePais.clear();
-        tablaPais.getSelectionModel().clearSelection();
+    @FXML
+    public void asignarJugador(ActionEvent actionEvent) {
+        Jugador jugadorSeleccionado = comboJugadoresDisponibles.getValue();
+        if (idPaisSeleccionado == 0 || jugadorSeleccionado == null) {
+            aviso("Selecciona un país en la tabla y un jugador en la lista desplegable.");
+            return;
+        }
+        if (PaisBD.asignarJugadorAPais(idPaisSeleccionado, jugadorSeleccionado.getIdJugador()) == 0) {
+            aviso("No se pudo añadir. Puede que el jugador ya tenga esa nacionalidad.");
+            return;
+        }
+        comboJugadoresDisponibles.setValue(null);
+        cargarJugadoresDelPais();
+    }
+
+    @FXML
+    public void quitarJugador(ActionEvent actionEvent) {
+        Jugador jugador = tablaJugadoresDePais.getSelectionModel().getSelectedItem();
+        if (idPaisSeleccionado == 0 || jugador == null) {
+            aviso("Selecciona un país y, en la tabla de jugadores, el jugador que quieres quitar.");
+            return;
+        }
+        PaisBD.quitarJugadorDePais(idPaisSeleccionado, jugador.getIdJugador());
+        cargarJugadoresDelPais();
+    }
+
+    @FXML
+    public void guardar(ActionEvent actionEvent) {
+        if (!txtNombre.getText().trim().isEmpty()) {
+            Pais pais = new Pais(0, txtNombre.getText().trim());
+            if (PaisBD.insertarPais(pais) == 0) {
+                aviso("No se pudo añadir. Puede que ese país ya exista.");
+                return;
+            }
+            cargarDatosTabla();
+            limpiarFormulario(actionEvent);
+        }
+    }
+
+    @FXML
+    public void modificar(ActionEvent actionEvent) {
+        if (idPaisSeleccionado != 0 && !txtNombre.getText().trim().isEmpty()) {
+            Pais pais = new Pais(idPaisSeleccionado, txtNombre.getText().trim());
+            if (PaisBD.modificarPais(pais) == 0) {
+                aviso("No se pudo actualizar. Puede que ya exista un país con ese nombre.");
+                return;
+            }
+            cargarDatosTabla();
+            limpiarFormulario(actionEvent);
+        }
+    }
+
+    @FXML
+    public void eliminar(ActionEvent actionEvent) {
+        if (idPaisSeleccionado != 0) {
+            if (PaisBD.eliminarPais(idPaisSeleccionado) == 0) {
+                aviso("No se pudo eliminar. Puede que algún jugador tenga ese país como nacionalidad.");
+                return;
+            }
+            cargarDatosTabla();
+            limpiarFormulario(actionEvent);
+        }
+    }
+
+    @FXML
+    public void limpiarFormulario(ActionEvent actionEvent) {
+        txtNombre.clear();
+        idPaisSeleccionado = 0;
+        tablaPaises.getSelectionModel().clearSelection();
+        tablaJugadoresDePais.getItems().clear();
+        comboJugadoresDisponibles.setValue(null);
     }
 
     private void aviso(String mensaje) {
         new Alert(Alert.AlertType.WARNING, mensaje).showAndWait();
-    }
-
-    public void importarCsv(ActionEvent actionEvent) {
-        FileChooser fc = new FileChooser();
-        fc.setTitle("Selecciona el CSV");
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV", "*.csv"));
-        File fichero = fc.showOpenDialog(tablaPais.getScene().getWindow());
-        if (fichero == null) return;
-
-        try {
-            int[] r = CsvImportador.importarPaises(fichero, "NOMPAIS"); // 0 = columna del nombre
-            new Alert(Alert.AlertType.INFORMATION,
-                    "Insertados: " + r[0] + "\nOmitidos (vacíos o repetidos): " + r[1]).showAndWait();
-            cargarDatosTabla();
-        } catch (IOException e) {
-            aviso("No se pudo leer el fichero: " + e.getMessage());
-        }
     }
 }

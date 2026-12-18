@@ -1,0 +1,18 @@
+[
+  {
+    "idEquipo": 1,
+    "nombreEquipo": "Real Sociedad",
+    "siglas": "RSO",
+    "ciudad": "San Sebastian",
+    "estadio": "Anoeta",
+    "liga": "LaLiga"
+  },
+  {
+    "idEquipo": 2,
+    "nombreEquipo": "Real Madrid",
+    "siglas": "RMA",
+    "ciudad": "Madrid",
+    "estadio": "Bernabeu",
+    "liga": "LaLiga"
+  }
+]

@@ -8,21 +8,21 @@ public class Conexion {
     private static String url = "jdbc:mysql://localhost:3306/futbolmac1";
     private static String user = "root";
     private static String password = "";
-    private static String driver ="com.mysql.cj.jdbc.Driver";
+    private static String driver = "com.mysql.cj.jdbc.Driver";
 
-    private static Connection jdbcConexion=null;
+    private static Connection jdbcConexion = null;
 
     private Conexion() {
         try {
-            if ((jdbcConexion==null)||jdbcConexion.isClosed()) {
+            if ((jdbcConexion == null) || jdbcConexion.isClosed()) {
                 Class.forName(driver);
                 jdbcConexion = DriverManager.getConnection(url, user, password);
             }
         } catch (SQLException | ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
-
     }
+
     /* Patrón singleton ---- Patrón de diseño creacional que nos permite asegurarnos que
      la clase tenga una única instancia y un único punto de acceso global */
     public static Connection conectar() {
@@ -32,8 +32,9 @@ public class Conexion {
 
     public static void desconectar() {
         try {
-            if (jdbcConexion!=null && !jdbcConexion.isClosed()) {//Cambio: Antes-->(||) Ahora-->(&&)
-                jdbcConexion.close(); //Cambio: Antes-->(jdbcConexion==null) Ahora-->(jdbcConexion.close())
+            if (jdbcConexion != null && !jdbcConexion.isClosed()) {
+                jdbcConexion.close();
+                jdbcConexion = null;
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);

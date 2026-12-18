@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="700.0" prefWidth="1100.0"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.futbolmacjavafx.control.MenuController">
+
+    <left>
+        <VBox prefWidth="240.0" spacing="14.0">
+            <padding>
+                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+            </padding>
+            <children>
+                <Label text="Gestión Fútbol">
+                    <font>
+                        <Font name="System Bold" size="18.0" />
+                    </font>
+                </Label>
+
+                <VBox prefHeight="10.0" />
+
+                <Button fx:id="btnEquipos" maxWidth="Infinity" onAction="#mostrarEquipos" text="Equipos" />
+                <Button fx:id="btnJugadores" maxWidth="Infinity" onAction="#mostrarJugadores" text="Jugadores" />
+                <Button fx:id="btnPaises" maxWidth="Infinity" onAction="#mostrarPaises" text="Países" />
+
+                <VBox VBox.vgrow="ALWAYS" />
+
+                <Button fx:id="btnSalir" maxWidth="Infinity" onAction="#salir" text="Salir" />
+            </children>
+        </VBox>
+    </left>
+
+    <center>
+        <AnchorPane fx:id="contentArea" prefHeight="700.0" prefWidth="860.0" />
+    </center>
+</BorderPane>

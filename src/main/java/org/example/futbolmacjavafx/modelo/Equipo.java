@@ -1,5 +1,8 @@
 package org.example.futbolmacjavafx.modelo;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Equipo {
     private int idEquipo;
     private String nombreEquipo;
@@ -7,8 +10,10 @@ public class Equipo {
     private String ciudad;
     private String estadio;
     private String liga;
+    private List<Jugador> listaJugadores;
 
     public Equipo() {
+        this.listaJugadores = new ArrayList<>();
     }
 
     public Equipo(int idEquipo, String nombreEquipo, String siglas, String ciudad, String estadio, String liga) {
@@ -18,6 +23,7 @@ public class Equipo {
         this.ciudad = ciudad;
         this.estadio = estadio;
         this.liga = liga;
+        this.listaJugadores = new ArrayList<>();
     }
 
     public int getIdEquipo() {
@@ -68,15 +74,16 @@ public class Equipo {
         this.liga = liga;
     }
 
+    public List<Jugador> getListaJugadores() {
+        return listaJugadores;
+    }
+
+    public void setListaJugadores(List<Jugador> listaJugadores) {
+        this.listaJugadores = listaJugadores;
+    }
+
     @Override
     public String toString() {
-        return "Equipo{" +
-                "idEquipo=" + idEquipo +
-                ", nombreEquipo='" + nombreEquipo + '\'' +
-                ", siglas='" + siglas + '\'' +
-                ", ciudad='" + ciudad + '\'' +
-                ", estadio='" + estadio + '\'' +
-                ", liga='" + liga + '\'' +
-                '}';
+        return nombreEquipo;
     }
 }
